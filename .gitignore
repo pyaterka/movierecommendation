@@ -1,0 +1,6 @@
+.env
+users/
+venv/
+__pycache__/
+.DS_Store
+movie_library.csv
