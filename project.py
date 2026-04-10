@@ -2,55 +2,6 @@ import csv
 import random
 import project_data
 
-def main():
-
-    films_file = "movie library.csv"
-    watched_films_file = "watched films.csv"
-    past_recommendations_file = "recommended films.csv"
-
-    films = get_films_from_file(films_file)
-    watched_films = get_watched_films_from_file(watched_films_file)
-
-### If the program used for the first time, it skips getting past recommendations
-
-    past_recommendations = get_past_recommendations_from_file(past_recommendations_file)
-
-### THIS PART SHOULD GO INSIDE THE FUNCTION maybe not. i do want it to be here on the front page
-
-    if past_recommendations == FileNotFoundError:
-        
-        past_recommendations = []
-
-    else:
-
-        print("Last time recommendations were:")
-
-        for film in past_recommendations:
-
-            print(f"#{film['rank']} {film['name'].title()}")
-
-        watched_films, films = get_watched_past_recommendations(past_recommendations, watched_films, films)
-
-        past_recommendations.clear()
-
-    film_recommendations = []
-
-### If user had already seen movies in recommendations, the programm will generate more recommendations
-### until it gets three previusly unseen movies, each time only replacing already seen movies
-
-    while len(film_recommendations) != 3:
-
-        random_films = []
-        random_films = generate_and_show_options(films, film_recommendations)
-        watched_films, film_recommendations, films = get_watched_films(random_films, film_recommendations, watched_films, films)
-
-    print("Today's recommendations are:\n")
-
-    print_todays_recommendations(film_recommendations)
-
-    save_films_to_file(watched_films, film_recommendations, films)
-
-
 
 def get_films_from_file(file):
 
@@ -72,10 +23,10 @@ def get_films_from_file(file):
 
     except FileNotFoundError:
 
-        project_data.main()
+        project_data.scrap_the_site()
 
         films = []
-        with open("movie library.csv") as csvfile:
+        with open("users/movie_library.csv") as csvfile:
 
             reader = csv.DictReader(csvfile)
 
@@ -252,7 +203,7 @@ def get_watched_films(random_movies, movie_recommendations, seen_movies, movies)
 def save_films_to_file(watched_movies, movie_recommendations, movies):
 
 
-    with open("watched films.csv", "w") as file:
+    with open("users/watched_films.csv", "w") as file:
 
         fieldnames = ["rank", "name", "year", "RT_score", "critics_consensus", "synopsis", "cast", "director"]
         writer = csv.DictWriter(file, fieldnames=fieldnames)
@@ -262,7 +213,7 @@ def save_films_to_file(watched_movies, movie_recommendations, movies):
             writer.writerow({"rank": movie["rank"], "name": movie["name"], "year": movie["year"], "RT_score": movie["RT_score"], "critics_consensus": movie["critics_consensus"], "synopsis": movie["synopsis"], "cast": movie["cast"], "director": movie["director"]})
 
 
-    with open("recommended films.csv", "w") as file:
+    with open("users/recommended_films.csv", "w") as file:
 
         fieldnames = ["rank", "name", "year", "RT_score", "critics_consensus", "synopsis", "cast", "director", "watch_status"]
         writer = csv.DictWriter(file, fieldnames=fieldnames)
@@ -272,7 +223,7 @@ def save_films_to_file(watched_movies, movie_recommendations, movies):
             writer.writerow({"rank": movie["rank"], "name": movie["name"], "year": movie["year"], "RT_score": movie["RT_score"], "critics_consensus": movie["critics_consensus"], "synopsis": movie["synopsis"], "cast": movie["cast"], "director": movie["director"]})
 
 
-    with open("movie library.csv", "w") as file:
+    with open("users/movie_library.csv", "w") as file:
 
         fieldnames = ["rank", "name", "year", "RT_score", "critics_consensus", "synopsis", "cast", "director", "watch_status"]
         writer = csv.DictWriter(file, fieldnames=fieldnames)
